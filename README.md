@@ -1,4 +1,4 @@
-# IsoArch · Фронтенд (ЛР7)
+# IsoArch · Фронтенд (ЛР7 + доп. задание «Индексы в БД»)
 
 **Лабораторная работа №7 · Вариант 18 · «Изотопные сигнатуры».** Адаптивность, PWA,
 развёртывание на GitHub Pages и HTTPS для SPA на React: исследования костных останков
@@ -9,7 +9,28 @@ axios · swagger-typescript-api · vite-plugin-pwa · gh-pages · mkcert.
 
 - **Демо на GitHub Pages (только mock):** https://keyeyemay.github.io/isoarch-service-frontend/
 - **Диаграмма развёртывания:** [PNG](docs/diagrams/deployment_diagram.png) · [SVG](docs/diagrams/deployment_diagram.svg)
-- Бэкенд — репозиторий [isoarch-service-backend](https://github.com/keyeyemay/isoarch-service-backend), ветка `lab4-completed-spa-backend` (ЛР4).
+- Бэкенд — репозиторий [isoarch-service-backend](https://github.com/keyeyemay/isoarch-service-backend),
+  ветка **`extra-indexes-pagination-redis-feed`** (та же, что у этой ветки фронтенда).
+  Фронтенду этой ветки нужен постраничный `GET /services` и лента `POST /services/random-feed`:
+  с бэкендом ЛР4 (`lab4-completed-spa-backend`) каталог и лента не заработают. Чистая ЛР7 —
+  ветка фронтенда `lab7-adaptive-pwa-deploy`, она работает с бэкендом ЛР4.
+
+## Доп. задание «Индексы в БД»
+
+Ветка `extra-indexes-pagination-redis-feed` поверх ЛР7.
+
+- **Пагинация каталога:** страница «Плитка» запрашивает `GET /services?page=&limit=12`
+  (бэкенд ограничивает `limit` до 100), показывает «Найдено N · страница X из Y» и компонент
+  пагинации `src/shared/ui/Pagination` с окном номеров `1 … 4 5 [6] 7 8 … N`. Номер страницы
+  хранится в Redux (`currentPage`), фильтр возвращает на первую страницу.
+- **Лента в Redis:** при загрузке приложения `AppLayout` вызывает `POST /services/random-feed`.
+  Бэкенд формирует для сессии (гость — cookie `feed_id`, пользователь — аккаунт) набор
+  из 100 случайных неповторяющихся сигнатур с порядковыми номерами. Кнопка «следующая»
+  вызывает `POST /services/random-feed/next`, после 100-й карточки формируется новый набор.
+  На карточке ленты показан значок «N/100 · набор K». В mock-режиме лента формируется в памяти вкладки.
+- **Индекс** по полю `delta_c13`, по которому фильтруется каталог, и 100 000 сигнатур в БД —
+  на бэкенде: скрипты `scripts/seed_bulk.py` и `scripts/indexes.py`, порядок показа
+  и скриншоты — `docs/pagination_demo_steps.md` в репозитории бэкенда.
 
 ## Что сделано в ЛР7
 
@@ -26,12 +47,14 @@ axios · swagger-typescript-api · vite-plugin-pwa · gh-pages · mkcert.
 
 ## Запуск
 
-Сначала бэкенд ЛР4 (отдельный терминал):
+Сначала бэкенд ветки `extra-indexes-pagination-redis-feed` (отдельный терминал):
 
 ```bash
 cd ../isoarch-service-backend
+git switch extra-indexes-pagination-redis-feed
 docker compose up -d --wait                                          # PostgreSQL, Redis, MinIO, Adminer
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # один раз
+.venv/bin/python -m scripts.seed_bulk                                # один раз: 100 000 сигнатур
 .venv/bin/python main.py                                             # http://127.0.0.1:8000
 ```
 
@@ -196,18 +219,21 @@ npm run cert:share
   к гостю** — намеренный недостаток ЛР6.
 
 Кодогенерация: `npm run generate-api` берёт схему с `http://localhost:8000/openapi.json`
-(или из файла: `OPENAPI_FILE=./openapi.json npm run generate-api`). Генерируются только семь
-методов услуг (список в `scripts/generate-api.mjs`), все вызываются через thunk.
+(или из файла: `OPENAPI_FILE=./openapi.json npm run generate-api`). Генерируются только девять
+методов услуг (список в `scripts/generate-api.mjs`, включая `random-feed` и `random-feed/next`
+доп. задания), все вызываются через thunk.
 
 | Thunk | Метод клиента | Запрос |
 |---|---|---|
-| `getSignaturesList` | `getServices` | `GET /services?c13_max=&filter=` |
+| `getSignaturesList` | `getServices` | `GET /services?c13_max=&filter=&page=&limit=12` |
 | `getSignature` | `getFeedById` | `GET /services/feed/{id}` |
 | `getDraft` | `getDraft` | `GET /services/draft` |
 | `createDraft` | `createDraft` | `POST /services` (multipart: title, image, video) |
 | `publishDraft` | `publishDraft` | `PUT /services/{id}` |
 | `deleteSignature` | `deleteService` | `DELETE /services/{id}` |
 | `toggleLike` | `toggleLike` | `POST /services/{id}/like` |
+| `startFeed` | `startRandomFeed` | `POST /services/random-feed` |
+| `nextFeedCard` | `nextRandomFeed` | `POST /services/random-feed/next` |
 
 Авторизация вручную через axios: `POST /auth/login`, `POST /auth/logout`
 (`src/features/auth/api/authApi.ts`). Сессия — HttpOnly cookie `session_id`, её ставит бэкенд.
