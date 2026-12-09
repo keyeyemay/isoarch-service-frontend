@@ -9,7 +9,7 @@ axios · swagger-typescript-api · vite-plugin-pwa · gh-pages · mkcert.
 
 - **Демо на GitHub Pages (только mock):** https://keyeyemay.github.io/isoarch-service-frontend/
 - **Диаграмма развёртывания:** [PNG](docs/diagrams/deployment_diagram.png) · [SVG](docs/diagrams/deployment_diagram.svg)
-- Бэкенд — репозиторий `isoarch-service-backend`, ветка `lab4-completed-spa-backend` (ЛР4).
+- Бэкенд — репозиторий [isoarch-service-backend](https://github.com/keyeyemay/isoarch-service-backend), ветка `lab4-completed-spa-backend` (ЛР4).
 
 ## Что сделано в ЛР7
 

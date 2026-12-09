@@ -17,6 +17,32 @@
   );
 }
 
+.feed__position {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(34, 37, 42, 0.6);
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.feed__position-ordinal {
+  font-weight: 700;
+}
+
+.feed__position-batch {
+  color: rgba(255, 255, 255, 0.75);
+}
+
 .feed__overlay {
   position: absolute;
   inset: 0;

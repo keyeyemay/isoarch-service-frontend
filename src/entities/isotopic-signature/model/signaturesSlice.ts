@@ -7,13 +7,14 @@ import {
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import { useSelector } from "react-redux";
-import { api, type LikeResponse } from "../../../shared/api";
+import { api, type LikeResponse, type RandomFeedResponse } from "../../../shared/api";
 import { IS_MOCK_ONLY } from "../../../shared/config/api";
 import { getErrorMessage, getErrorStatus, isBackendUnavailable } from "../../../shared/lib/apiError";
 import { withMediaSrc } from "../lib/mediaUrl";
 import { ISOTOPIC_SIGNATURES_MOCK } from "./mock";
 import type {
   AppliedSignatureFilter,
+  FeedPosition,
   IsotopicSignature,
   NewSignatureData,
   PublishSignatureData,
@@ -23,12 +24,22 @@ import type {
 
 export const C13_MIN = -25;
 export const C13_MAX = -10;
+/** Карточек на странице каталога: делится на 2, 3 и 4 колонки сетки. Бэкенд допускает limit ≤ 100. */
+export const PAGE_SIZE = 12;
+/** Размер набора ленты, который бэкенд хранит в Redis. */
+export const FEED_SIZE = 100;
 
 export interface SignaturesState {
   filter: SignatureFilterInput;
   appliedFilter: AppliedSignatureFilter;
   list: IsotopicSignature[];
+  currentPage: number;
+  totalPages: number;
+  total: number;
   current: IsotopicSignature | null;
+  feed: FeedPosition | null;
+  feedStatus: "idle" | "loading" | "ready" | "failed";
+  feedError: string | null;
   draft: SignatureDraft | null;
   pending: number;
   error: string | null;
@@ -42,7 +53,13 @@ const initialState: SignaturesState = {
   filter: initialFilter,
   appliedFilter: initialAppliedFilter,
   list: [],
+  currentPage: 1,
+  totalPages: 0,
+  total: 0,
   current: null,
+  feed: null,
+  feedStatus: "idle",
+  feedError: null,
   draft: null,
   pending: 0,
   error: null,
@@ -69,28 +86,117 @@ const filterMock = ({ c13Max, title }: AppliedSignatureFilter) =>
       item.title.toLowerCase().includes(title.trim().toLowerCase()),
   );
 
-export const getSignaturesList = createAsyncThunk<
-  { items: IsotopicSignature[]; isMock: boolean },
-  void,
-  ThunkConfig
->("signatures/getSignaturesList", async (_, { getState, rejectWithValue }) => {
-  const { c13Max, title } = getState().signatures.appliedFilter;
-  if (IS_MOCK_ONLY) {
-    return { items: filterMock(getState().signatures.appliedFilter), isMock: true };
-  }
-  try {
-    const { data } = await api.services.getServices({
-      ...(c13Max !== null && { c13_max: c13Max }),
-      ...(title.trim() && { filter: title.trim() }),
-    });
-    return { items: data.map(withMediaSrc), isMock: false };
-  } catch (error) {
-    if (canUseMock(error, getState())) {
-      return { items: filterMock(getState().signatures.appliedFilter), isMock: true };
+interface SignaturesPage {
+  items: IsotopicSignature[];
+  total: number;
+  page: number;
+  isMock: boolean;
+}
+
+const mockPage = (filter: AppliedSignatureFilter, page: number): SignaturesPage => {
+  const items = filterMock(filter);
+  return {
+    items: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    total: items.length,
+    page,
+    isMock: true,
+  };
+};
+
+/** Одна страница каталога: фильтры и номер страницы берутся из состояния слайса. */
+export const getSignaturesList = createAsyncThunk<SignaturesPage, void, ThunkConfig>(
+  "signatures/getSignaturesList",
+  async (_, { getState, rejectWithValue }) => {
+    const { appliedFilter, currentPage } = getState().signatures;
+    const { c13Max, title } = appliedFilter;
+    if (IS_MOCK_ONLY) return mockPage(appliedFilter, currentPage);
+    try {
+      const { data } = await api.services.getServices({
+        ...(c13Max !== null && { c13_max: c13Max }),
+        ...(title.trim() && { filter: title.trim() }),
+        page: currentPage,
+        limit: PAGE_SIZE,
+      });
+      return { items: data.data.map(withMediaSrc), total: data.total, page: data.page, isMock: false };
+    } catch (error) {
+      if (canUseMock(error, getState())) return mockPage(appliedFilter, currentPage);
+      return rejectWithValue(getErrorMessage(error, "Не удалось загрузить сигнатуры"));
     }
-    return rejectWithValue(getErrorMessage(error, "Не удалось загрузить сигнатуры"));
-  }
+  },
+);
+
+interface FeedCard extends FeedPosition {
+  item: IsotopicSignature;
+  isMock: boolean;
+}
+
+const toFeedCard = ({ item, ...position }: RandomFeedResponse, isMock = false): FeedCard => ({
+  ...position,
+  id: item.id,
+  item: withMediaSrc(item),
+  isMock,
 });
+
+/** GitHub Pages / офлайн: та же логика наборов, но в памяти вкладки вместо Redis. */
+let mockFeed: { batch: number; ids: number[]; ordinal: number } | null = null;
+
+const shuffle = <T,>(values: T[]): T[] => {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+const mockFeedCard = (advance: boolean): FeedCard => {
+  if (!mockFeed || (advance && mockFeed.ordinal >= mockFeed.ids.length)) {
+    const ids = shuffle(ISOTOPIC_SIGNATURES_MOCK.map((item) => item.id)).slice(0, FEED_SIZE);
+    mockFeed = { batch: (mockFeed?.batch ?? 0) + 1, ids, ordinal: 1 };
+  } else if (advance) {
+    mockFeed.ordinal += 1;
+  }
+  const id = mockFeed.ids[mockFeed.ordinal - 1];
+  const item = ISOTOPIC_SIGNATURES_MOCK.find((signature) => signature.id === id)!;
+  return toFeedCard({ batch: mockFeed.batch, ordinal: mockFeed.ordinal, size: mockFeed.ids.length, item }, true);
+};
+
+const feedErrorMessage = (error: unknown) =>
+  getErrorStatus(error) === 404 ? "Лента пуста" : getErrorMessage(error, "Не удалось загрузить ленту");
+
+/**
+ * Вызывается при загрузке приложения: бэкенд формирует в Redis набор из 100 случайных
+ * неповторяющихся карточек для сессии (гость — cookie feed_id, пользователь — аккаунт)
+ * или возвращает карточку, на которой сессия остановилась.
+ */
+export const startFeed = createAsyncThunk<FeedCard, void, ThunkConfig>(
+  "signatures/startFeed",
+  async (_, { getState, rejectWithValue }) => {
+    if (IS_MOCK_ONLY) return mockFeedCard(false);
+    try {
+      const { data } = await api.services.startRandomFeed();
+      return toFeedCard(data);
+    } catch (error) {
+      if (canUseMock(error, getState())) return mockFeedCard(false);
+      return rejectWithValue(feedErrorMessage(error));
+    }
+  },
+);
+
+/** Следующий порядковый номер; после 100-й карточки бэкенд формирует новый набор. */
+export const nextFeedCard = createAsyncThunk<FeedCard, void, ThunkConfig>(
+  "signatures/nextFeedCard",
+  async (_, { getState, rejectWithValue }) => {
+    if (IS_MOCK_ONLY || getState().signatures.feed?.isMock) return mockFeedCard(true);
+    try {
+      const { data } = await api.services.nextRandomFeed();
+      return toFeedCard(data);
+    } catch (error) {
+      if (canUseMock(error, getState())) return mockFeedCard(true);
+      return rejectWithValue(feedErrorMessage(error));
+    }
+  },
+);
 
 export const getSignature = createAsyncThunk<
   { item: IsotopicSignature; isMock: boolean },
@@ -179,6 +285,7 @@ export const toggleLike = createAsyncThunk<
 
 const thunks = [
   getSignaturesList,
+  nextFeedCard,
   getSignature,
   getDraft,
   createDraft,
@@ -197,6 +304,9 @@ const signaturesSlice = createSlice({
     setTitleInput(state, { payload }: PayloadAction<string>) {
       state.filter.title = payload;
     },
+    setCurrentPage(state, { payload }: PayloadAction<number>) {
+      state.currentPage = Math.max(1, Math.trunc(payload) || 1);
+    },
     applyFilter(state) {
       const value = Number(state.filter.c13Max);
       const c13Max =
@@ -205,10 +315,12 @@ const signaturesSlice = createSlice({
           : Math.min(C13_MAX, Math.max(C13_MIN, value));
       state.filter.c13Max = String(c13Max);
       state.appliedFilter = { c13Max, title: state.filter.title.trim() };
+      state.currentPage = 1;
     },
     resetFilter(state) {
       state.filter = initialFilter;
-      state.appliedFilter = initialAppliedFilter;
+      state.appliedFilter = { ...initialAppliedFilter };
+      state.currentPage = 1;
     },
     clearError(state) {
       state.error = null;
@@ -218,7 +330,20 @@ const signaturesSlice = createSlice({
     builder
       .addCase(getSignaturesList.fulfilled, (state, { payload }) => {
         state.list = payload.items;
+        state.total = payload.total;
+        state.totalPages = Math.ceil(payload.total / PAGE_SIZE);
         state.isMock = payload.isMock;
+      })
+      .addCase(startFeed.pending, (state) => {
+        state.feedStatus = "loading";
+        state.feedError = null;
+      })
+      .addCase(startFeed.rejected, (state, { payload }) => {
+        state.feedStatus = "failed";
+        state.feedError = payload ?? "Не удалось загрузить ленту";
+      })
+      .addCase(nextFeedCard.rejected, (state, { payload }) => {
+        state.feedError = payload ?? "Не удалось загрузить ленту";
       })
       .addCase(getSignature.fulfilled, (state, { payload }) => {
         state.current = payload.item;
@@ -247,6 +372,14 @@ const signaturesSlice = createSlice({
             item.likes_count = payload.likes_count;
           }
         }
+      })
+      .addMatcher(isFulfilled(startFeed, nextFeedCard), (state, { payload, type }) => {
+        const { item, isMock, ...position } = payload;
+        state.feed = { ...position, isMock };
+        state.feedStatus = "ready";
+        state.feedError = null;
+        // Старт ленты при загрузке не должен подменять карточку, открытую по /feed/:id.
+        if (type === nextFeedCard.fulfilled.type || !state.current) state.current = item;
       })
       .addMatcher(isPending(...thunks), (state) => {
         state.pending += 1;
@@ -282,10 +415,23 @@ export const useSignaturesError = () =>
   useSelector((state: StateWithSignatures) => state.signatures.error);
 export const useSignaturesIsMock = () =>
   useSelector((state: StateWithSignatures) => state.signatures.isMock);
+export const useSignaturesCurrentPage = () =>
+  useSelector((state: StateWithSignatures) => state.signatures.currentPage);
+export const useSignaturesTotalPages = () =>
+  useSelector((state: StateWithSignatures) => state.signatures.totalPages);
+export const useSignaturesTotal = () =>
+  useSelector((state: StateWithSignatures) => state.signatures.total);
+export const useFeedPosition = () =>
+  useSelector((state: StateWithSignatures) => state.signatures.feed);
+export const useFeedStatus = () =>
+  useSelector((state: StateWithSignatures) => state.signatures.feedStatus);
+export const useFeedError = () =>
+  useSelector((state: StateWithSignatures) => state.signatures.feedError);
 
 export const {
   setC13Input: setC13InputAction,
   setTitleInput: setTitleInputAction,
+  setCurrentPage: setCurrentPageAction,
   applyFilter: applyFilterAction,
   resetFilter: resetFilterAction,
   clearError: clearErrorAction,

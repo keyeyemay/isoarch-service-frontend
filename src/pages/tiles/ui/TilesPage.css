@@ -3,6 +3,23 @@
   flex-direction: column;
 }
 
+.tiles-layout__summary {
+  margin: 20px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiles-layout__grid .tiles-layout__summary + .grid {
+  margin-top: 12px;
+}
+
+.tiles-layout__pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
 @media (min-width: 768px) {
   .tiles-layout__filters {
     max-width: 560px;
@@ -23,7 +40,7 @@
     max-width: none;
   }
 
-  .tiles-layout__grid .grid {
+  .tiles-layout__summary {
     margin-top: 0;
   }
 }

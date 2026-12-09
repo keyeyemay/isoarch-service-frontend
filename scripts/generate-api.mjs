@@ -5,6 +5,8 @@ import { generateApi } from 'swagger-typescript-api';
 const SERVICE_ROUTES = new Set([
   'GET /services',
   'GET /services/feed/{id}',
+  'POST /services/random-feed',
+  'POST /services/random-feed/next',
   'GET /services/draft',
   'POST /services',
   'PUT /services/{id}',

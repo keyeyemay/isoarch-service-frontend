@@ -4,10 +4,12 @@ import { Button } from "react-bootstrap";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   getSignature,
-  getSignaturesList,
+  nextFeedCard,
   toggleLike,
   useCurrentSignature,
-  useSignatures,
+  useFeedError,
+  useFeedPosition,
+  useFeedStatus,
   useSignaturesError,
   useSignaturesLoading,
 } from "../../../entities/isotopic-signature";
@@ -22,33 +24,35 @@ export const FeedPage: FC = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
 
-  const signatures = useSignatures();
   const current = useCurrentSignature();
+  const feed = useFeedPosition();
+  const feedStatus = useFeedStatus();
+  const feedError = useFeedError();
   const loading = useSignaturesLoading();
   const error = useSignaturesError();
   const isAuthenticated = useIsAuthenticated();
 
+  // Ленту в Redis формирует AppLayout при загрузке приложения (startFeed).
+  // /feed без ID → карточка, на которой остановилась сессия ленты.
   useEffect(() => {
-    if (!signatures.length) dispatch(getSignaturesList());
-  }, [dispatch, signatures.length]);
+    if (!id && feed) navigate(`${ROUTES.FEED}/${feed.id}`, { replace: true });
+  }, [id, feed, navigate]);
 
+  // /feed/:id из каталога или по прямой ссылке. Карточку, уже полученную из ленты, повторно не запрашиваем;
+  // current намеренно не в зависимостях: nextFeedCard меняет его раньше, чем меняется id в URL.
   useEffect(() => {
-    if (id) dispatch(getSignature(Number(id)));
+    if (id && current?.id !== Number(id)) dispatch(getSignature(Number(id)));
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- см. комментарий выше
   }, [dispatch, id]);
 
-  useEffect(() => {
-    if (!id && signatures.length) {
-      navigate(`${ROUTES.FEED}/${signatures[0].id}`, { replace: true });
-    }
-  }, [id, signatures, navigate]);
-
   const signature = current && String(current.id) === id ? current : null;
+  const isFeedCard = feed !== null && signature?.id === feed.id;
 
   const handleNext = () => {
-    if (!signatures.length) return;
-    const index = signatures.findIndex((item) => String(item.id) === id);
-    const next = signatures[(index + 1) % signatures.length];
-    navigate(`${ROUTES.FEED}/${next.id}`);
+    dispatch(nextFeedCard())
+      .unwrap()
+      .then((card) => navigate(`${ROUTES.FEED}/${card.id}`))
+      .catch(() => undefined);
   };
 
   const handleLike = () => {
@@ -60,6 +64,9 @@ export const FeedPage: FC = () => {
     dispatch(toggleLike({ id: signature.id, like: signature.is_liked ? 0 : 1 }));
   };
 
+  const emptyMessage = id ? (error ?? "Сигнатура не найдена") : (feedError ?? "Лента пуста");
+  const waiting = loading || (!id && (feedStatus === "idle" || feedStatus === "loading"));
+
   return (
     <main className="feed">
       <div className="feed__stage">
@@ -67,15 +74,16 @@ export const FeedPage: FC = () => {
           <SignatureSlide
             key={signature.id}
             {...signature}
+            position={isFeedCard ? { ordinal: feed.ordinal, size: feed.size, batch: feed.batch } : undefined}
             liked={isAuthenticated && signature.is_liked === 1}
             disabled={loading}
             onLike={handleLike}
             onNext={handleNext}
           />
         ) : (
-          !loading && (
+          !waiting && (
             <div className="feed__empty">
-              <p>{error ?? (id ? "Сигнатура не найдена" : "Лента пуста")}</p>
+              <p>{emptyMessage}</p>
               <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.TILES)}>
                 К плитке
               </Button>

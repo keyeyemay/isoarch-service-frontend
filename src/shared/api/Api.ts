@@ -79,6 +79,26 @@ export interface PublishRequest {
   delta_c13: number;
 }
 
+/** RandomFeedResponse */
+export interface RandomFeedResponse {
+  /**
+   * Batch
+   * Номер набора из 100 карточек в этой сессии, начиная с 1
+   */
+  batch: number;
+  /**
+   * Ordinal
+   * Порядковый номер карточки в наборе, 1..size
+   */
+  ordinal: number;
+  /**
+   * Size
+   * Размер набора (100 или меньше, если услуг меньше)
+   */
+  size: number;
+  item: ServiceResponse;
+}
+
 /** ServiceDraftResponse */
 export interface ServiceDraftResponse {
   /** Id */
@@ -99,6 +119,27 @@ export interface ServiceDraftResponse {
   image_url: string;
   /** Video Url */
   video_url: string;
+}
+
+/** ServicePageResponse */
+export interface ServicePageResponse {
+  /**
+   * Total
+   * Всего записей, подходящих под фильтры
+   */
+  total: number;
+  /**
+   * Page
+   * Номер страницы, начиная с 1
+   */
+  page: number;
+  /**
+   * Limit
+   * Размер страницы
+   */
+  limit: number;
+  /** Data */
+  data: ServiceResponse[];
 }
 
 /** ServiceResponse */
@@ -392,11 +433,11 @@ export class Api<
 > extends HttpClient<SecurityDataType> {
   services = {
     /**
-     * @description Публичный список. Для гостя is_creator/is_liked=0; для сессии — персональные флаги 0/1.
+     * @description Публичный список одной страницей: total — число записей под фильтрами, data — записи страницы. Для гостя is_creator/is_liked=0; для сессии — персональные флаги 0/1.
      *
      * @tags Изотопные исследования
      * @name GetServices
-     * @summary Опубликованные услуги с фильтрацией
+     * @summary Опубликованные услуги: фильтрация и пагинация
      * @request GET:/services
      * @secure
      */
@@ -414,10 +455,26 @@ export class Api<
          * @default ""
          */
         filter?: string;
+        /**
+         * Page
+         * Номер страницы, начиная с 1
+         * @min 1
+         * @max 1000000
+         * @default 1
+         */
+        page?: number;
+        /**
+         * Limit
+         * Размер страницы, не более 100
+         * @min 1
+         * @max 100
+         * @default 10
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<ServiceResponse[], HTTPValidationError>({
+      this.request<ServicePageResponse, HTTPValidationError>({
         path: `/services`,
         method: "GET",
         query: query,
@@ -445,6 +502,42 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Вызывается при загрузке приложения. Если у сессии нет ленты, в Redis сохраняется случайный набор из 100 неповторяющихся опубликованных карточек с порядковыми номерами; иначе возвращается текущая карточка. Гость получает cookie feed_id, авторизованный пользователь — ленту по своей сессии.
+     *
+     * @tags Изотопные исследования
+     * @name StartRandomFeed
+     * @summary Сформировать ленту в Redis или продолжить
+     * @request POST:/services/random-feed
+     * @secure
+     */
+    startRandomFeed: (params: RequestParams = {}) =>
+      this.request<RandomFeedResponse, void>({
+        path: `/services/random-feed`,
+        method: "POST",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Перейти к следующему порядковому номеру. После просмотра всех 100 карточек формируется новый набор из 100 карточек, не повторяющий показанные ранее (пока в каталоге хватает непоказанных).
+     *
+     * @tags Изотопные исследования
+     * @name NextRandomFeed
+     * @summary Следующая карточка ленты из Redis
+     * @request POST:/services/random-feed/next
+     * @secure
+     */
+    nextRandomFeed: (params: RequestParams = {}) =>
+      this.request<RandomFeedResponse, void>({
+        path: `/services/random-feed/next`,
+        method: "POST",
+        secure: true,
         format: "json",
         ...params,
       }),

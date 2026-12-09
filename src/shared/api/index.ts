@@ -9,7 +9,9 @@ export const api = new Api({
 export type {
   LikeResponse,
   PublishRequest,
+  RandomFeedResponse,
   ServiceDraftResponse,
+  ServicePageResponse,
   ServiceResponse,
   UserResponse,
 } from "./Api";

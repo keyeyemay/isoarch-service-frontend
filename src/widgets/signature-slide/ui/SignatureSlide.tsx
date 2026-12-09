@@ -16,6 +16,8 @@ interface Props {
   image_url: string;
   video_url: string;
   likes_count: number;
+  /** Порядковый номер в наборе ленты из Redis; не задан для карточки, открытой из каталога. */
+  position?: { ordinal: number; size: number; batch: number };
   liked: boolean;
   disabled: boolean;
   onLike: () => void;
@@ -30,6 +32,7 @@ export const SignatureSlide: FC<Props> = ({
   image_url,
   video_url,
   likes_count,
+  position,
   liked,
   disabled,
   onLike,
@@ -50,6 +53,14 @@ export const SignatureSlide: FC<Props> = ({
         playsInline
       />
       <div className="feed__gradient" />
+      {position && (
+        <div className="feed__position" title={`Набор ${position.batch}: карточка ${position.ordinal} из ${position.size}`}>
+          <span className="feed__position-ordinal">
+            {position.ordinal}/{position.size}
+          </span>
+          <span className="feed__position-batch">набор {position.batch}</span>
+        </div>
+      )}
 
       <div className="feed__overlay">
         <div className="feed__row">

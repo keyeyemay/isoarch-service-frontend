@@ -24,3 +24,12 @@ export interface PublishSignatureData {
   delta_n15: number;
   delta_c13: number;
 }
+
+/** Положение в ленте из Redis: номер набора и порядковый номер карточки в нём. */
+export interface FeedPosition {
+  id: number;
+  batch: number;
+  ordinal: number;
+  size: number;
+  isMock: boolean;
+}
