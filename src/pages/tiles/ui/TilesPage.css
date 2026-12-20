@@ -20,27 +20,41 @@
   margin-top: 24px;
 }
 
-@media (min-width: 768px) {
-  .tiles-layout__filters {
-    max-width: 560px;
-  }
+/* Фильтр — полосой над каталогом, каталог на всю ширину. */
+.tiles-layout__grid {
+  margin-top: 20px;
+}
+
+.tiles-layout__summary {
+  margin: 0;
 }
 
 @media (min-width: 992px) {
-  .tiles-layout {
+  .tiles-layout__filters .filter-box {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
+    grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.3fr) auto;
+    grid-template-areas:
+      "title header actions"
+      "title slider actions";
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 6px;
   }
 
-  .tiles-layout__filters {
-    position: sticky;
-    top: 24px;
-    max-width: none;
+  .tiles-layout__filters .filter-title-input {
+    grid-area: title;
   }
 
-  .tiles-layout__summary {
+  .tiles-layout__filters .filter-box__header {
+    grid-area: header;
+  }
+
+  .tiles-layout__filters .filter-slider-wrap {
+    grid-area: slider;
+  }
+
+  .tiles-layout__filters .filter-box__actions {
+    grid-area: actions;
     margin-top: 0;
   }
 }

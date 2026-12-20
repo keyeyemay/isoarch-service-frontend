@@ -13,7 +13,8 @@ interface Props {
   onReset: () => void;
 }
 
-const GRID_COLUMNS = { xs: 2, sm: 3, md: 4, lg: 3, xl: 4 } as const;
+// Фильтр над каталогом — сетка на всю ширину: 6 карточек в ряд на широком экране (12 на странице = 2 ряда).
+const GRID_COLUMNS = { xs: 2, sm: 3, md: 4, lg: 4, xl: 6 } as const;
 
 export const SignatureGrid: FC<Props> = ({
   signatures,
