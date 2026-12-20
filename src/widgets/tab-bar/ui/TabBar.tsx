@@ -9,7 +9,8 @@ import { AddIcon, FeedIcon, LoginIcon, LogoutIcon, TilesIcon } from "../../../sh
 import { LoadingOverlay } from "../../../shared/ui/LoadingOverlay";
 
 interface Props {
-  onVideo: boolean;
+  /** Лента: панель поверх тёмной сцены с 3D-моделью. */
+  onDark: boolean;
 }
 
 const TabLink: FC<{ route: RouteKeyType; icon: ReactNode }> = ({ route, icon }) => (
@@ -19,7 +20,7 @@ const TabLink: FC<{ route: RouteKeyType; icon: ReactNode }> = ({ route, icon }) 
   </Nav.Link>
 );
 
-export const TabBar: FC<Props> = ({ onVideo }) => {
+export const TabBar: FC<Props> = ({ onDark }) => {
   const isAuthenticated = useIsAuthenticated();
   const { logout, loading } = useLogout();
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export const TabBar: FC<Props> = ({ onVideo }) => {
   };
 
   return (
-    <Nav as="nav" className={`tab-bar ${onVideo ? "tab-bar--on-video" : ""}`}>
+    <Nav as="nav" className={`tab-bar ${onDark ? "tab-bar--on-dark" : ""}`}>
       {loading && <LoadingOverlay />}
 
       <TabLink route="FEED" icon={<FeedIcon />} />

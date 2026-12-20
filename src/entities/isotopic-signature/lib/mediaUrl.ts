@@ -10,5 +10,5 @@ export const toMediaSrc = (url: string): string => {
 export const withMediaSrc = <T extends IsotopicSignature | SignatureDraft>(signature: T): T => ({
   ...signature,
   image_url: toMediaSrc(signature.image_url),
-  video_url: toMediaSrc(signature.video_url),
+  model_url: toMediaSrc(signature.model_url),
 });

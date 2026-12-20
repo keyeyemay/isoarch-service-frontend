@@ -1,11 +1,11 @@
-# IsoArch · Фронтенд (ЛР7 + доп. задание «Индексы в БД»)
+# IsoArch · Фронтенд (ЛР7 + доп. задания «Индексы в БД» и «Межсервисное взаимодействие»)
 
 **Лабораторная работа №7 · Вариант 18 · «Изотопные сигнатуры».** Адаптивность, PWA,
 развёртывание на GitHub Pages и HTTPS для SPA на React: исследования костных останков
-(δ¹³C, δ¹⁵N, описание рациона, фото, видео, лайки).
+(δ¹³C, δ¹⁵N, описание рациона, фото, 3D-модель, лайки).
 
 React 19 · TypeScript · Vite 8 · React Router · React-Bootstrap · Redux Toolkit · redux-thunk ·
-axios · swagger-typescript-api · vite-plugin-pwa · gh-pages · mkcert.
+axios · swagger-typescript-api · vite-plugin-pwa · gh-pages · mkcert · Three.js.
 
 - **Демо на GitHub Pages (только mock):** https://keyeyemay.github.io/isoarch-service-frontend/
 - **Диаграмма развёртывания:** [PNG](docs/diagrams/deployment_diagram.png) · [SVG](docs/diagrams/deployment_diagram.svg)
@@ -14,6 +14,27 @@ axios · swagger-typescript-api · vite-plugin-pwa · gh-pages · mkcert.
   Фронтенду этой ветки нужен постраничный `GET /services` и лента `POST /services/random-feed`:
   с бэкендом ЛР4 (`lab4-completed-spa-backend`) каталог и лента не заработают. Чистая ЛР7 —
   ветка фронтенда `lab7-adaptive-pwa-deploy`, она работает с бэкендом ЛР4.
+
+## Доп. ЛР «Межсервисное взаимодействие» (ветка `async-service-threejs`)
+
+Бэкенд — ветка `async-service-threejs`, асинхронный сервис на Rust — репозиторий `isoarch-async-service`.
+
+- **Three.js вместо видео.** Лента показывает GLB-модель услуги (`shared/ui/ModelViewer`:
+  `WebGLRenderer`, `GLTFLoader`, свет, нормализация размера, плавный доворот к новым углам).
+  Положение задают поля `rotation_x`, `rotation_y` из API; углы видны справа сверху. Three.js
+  грузится отдельным чанком только на страницах с моделью.
+- **Добавление:** вместо MP4 выбирается 3D-модель `.glb` с предпросмотром в Three.js; черновик
+  показывает модель в случайном начальном положении, которое задал бэкенд.
+- **`/feed/:id?next=true`:** страница вызывает `GET /services/feed/{id}?next=true`, показывает
+  следующую запись, а бэкенд запускает асинхронный сервис. Плашка «Асинхронный сервис поворачивает
+  модель…» сменяется на «Положение модели обновлено», когда углы изменились.
+- **Short Polling:** пока открыта карточка ленты, раз в 2 секунды (`POLL_INTERVAL_MS`) вызывается
+  метод «лента по id услуги» `GET /services/feed/{id}` (thunk `pollSignature`); следующий запрос
+  ставится только после ответа, во время скрытой вкладки опрос пропускается.
+- Диаграммы: [развёртывание](docs/diagrams/deployment_diagram.png), [ER](docs/diagrams/er_diagram.png),
+  [вторая диаграмма последовательности](docs/diagrams/sequence_async_diagram.png) —
+  генерируются `python3 scripts/diagrams_async.py` (SVG и `.drawio`), PNG отрисованы из SVG в 2x.
+- Порядок показа (скриншоты 1–8) — `docs/async_demo_steps.md` в репозитории бэкенда.
 
 ## Доп. задание «Индексы в БД»
 
@@ -199,9 +220,9 @@ npm run cert:share
 | Отступы между карточками | `SignatureGrid.css` `--bs-gutter-x/y` | **12px** → **16px** (`md`) → **20px** (`xl`) |
 | Размер карточки | `SignatureTile.css` | ширина = ширина колонки, фото квадратное (`aspect-ratio: 1/1`), все карточки строки одной высоты (`.grid__col` — flex); на `md` шрифт заголовка 13 → 14px, бейджей 11 → 12px |
 | Фильтр на плитке | `pages/tiles/ui/TilesPage.css` | над сеткой; на `md` не шире 560px; на `lg` — боковая колонка **300px** слева, «прилипает» при прокрутке (`position: sticky`) |
-| Лента | `pages/feed/ui/FeedPage.css` `.feed__stage` | видео-«сцена» формата **9:16** по центру: ширина `clamp(min(100%, 360px), 100dvh·9/16, 100%)` — на телефоне на весь экран, на десктопе вертикальная колонка, по бокам тёмный фон |
+| Лента | `pages/feed/ui/FeedPage.css` `.feed__stage` | 3D-«сцена» формата **9:16** по центру: ширина `clamp(min(100%, 360px), 100dvh·9/16, 100%)` — на телефоне на весь экран, на десктопе вертикальная колонка, по бокам тёмный фон |
 | Текст в ленте | `widgets/signature-slide/ui/SignatureSlide.css` | блок описания 246px → 360px (`sm`); заголовок 22 → 26px (`md`) |
-| Добавление | `features/create-signature/ui/DraftForm.css`, `MediaUpload.css` | одна колонка; на `sm` превью фото и видео рядом; на `md` две колонки **5fr : 7fr** — слева превью (sticky), справа поля и кнопки |
+| Добавление | `features/create-signature/ui/DraftForm.css`, `MediaUpload.css` | одна колонка; на `sm` превью фото и 3D-модели рядом; на `md` две колонки **5fr : 7fr** — слева превью (sticky), справа поля и кнопки |
 | Навигация | `widgets/tab-bar/ui/TabBar.css`, `widgets/top-nav/ui/TopNav.css` | таббар снизу всегда; на `md` пункты по **160px** по центру; верхняя панель выровнена по краю контента |
 
 Проверка: DevTools → Toggle device toolbar (Ctrl+Shift+M / Cmd+Shift+M) → «Responsive», менять ширину.
@@ -227,8 +248,10 @@ npm run cert:share
 |---|---|---|
 | `getSignaturesList` | `getServices` | `GET /services?c13_max=&filter=&page=&limit=12` |
 | `getSignature` | `getFeedById` | `GET /services/feed/{id}` |
+| `getNextSignature` | `getFeedById(id, { next: true })` | `GET /services/feed/{id}?next=true` — следующая запись и запуск асинхронного сервиса |
+| `pollSignature` | `getFeedById` | `GET /services/feed/{id}` — Short Polling раз в 2 с |
 | `getDraft` | `getDraft` | `GET /services/draft` |
-| `createDraft` | `createDraft` | `POST /services` (multipart: title, image, video) |
+| `createDraft` | `createDraft` | `POST /services` (multipart: title, image, model) |
 | `publishDraft` | `publishDraft` | `PUT /services/{id}` |
 | `deleteSignature` | `deleteService` | `DELETE /services/{id}` |
 | `toggleLike` | `toggleLike` | `POST /services/{id}/like` |
@@ -286,14 +309,14 @@ npm run cert:share
 | Предпросмотр «Фото образца» и «Видео анализа» | Показывают выбранные файлы сразу после выбора |
 | Поле «Название сигнатуры» | Обязательное |
 | Поле «Фото» | PNG, JPEG, WebP до 10 МиБ |
-| Поле «Видео» | MP4 до 64 МиБ и 60 секунд |
+| Поле «3D-модель» | GLB (glTF 2.0) до 32 МиБ, предпросмотр в Three.js |
 | Кнопка «Далее» | Загружает файлы и создаёт черновик |
 
 Шаг 2 — публикация (открывается и при наличии незавершённого черновика):
 
 | Элемент | Описание |
 |---|---|
-| Предпросмотр | Фото и видео черновика |
+| Предпросмотр | Фото и 3D-модель черновика с углами X/Y |
 | Поле «Краткое описание исследования» | Обязательное |
 | Поля «δ¹⁵N (‰)» и «δ¹³C (‰)» | Числа, шаг 0.1 |
 | Кнопка «Удалить черновик» | Удаляет черновик (с подтверждением) |

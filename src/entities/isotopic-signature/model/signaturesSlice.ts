@@ -28,6 +28,8 @@ export const C13_MAX = -10;
 export const PAGE_SIZE = 12;
 /** Размер набора ленты, который бэкенд хранит в Redis. */
 export const FEED_SIZE = 100;
+/** Период Short Polling ленты: асинхронный сервис меняет положение модели через 5–10 секунд. */
+export const POLL_INTERVAL_MS = 2000;
 
 export interface SignaturesState {
   filter: SignatureFilterInput;
@@ -221,6 +223,53 @@ export const getSignature = createAsyncThunk<
   }
 });
 
+const nextMock = (id: number): IsotopicSignature | undefined => {
+  const published = [...ISOTOPIC_SIGNATURES_MOCK].sort((a, b) => a.id - b.id);
+  return published.find((item) => item.id > id) ?? published[0];
+};
+
+/**
+ * Лента с ?next=true: GET /services/feed/{id}?next=true возвращает следующую по ID публикацию,
+ * а бэкенд после ответа отправляет её углы в асинхронный сервис (Rust). Через 5–10 секунд
+ * сервис внесёт новое положение модели, и его покажет Short Polling (pollSignature).
+ */
+export const getNextSignature = createAsyncThunk<
+  { item: IsotopicSignature; isMock: boolean },
+  number,
+  ThunkConfig
+>("signatures/getNextSignature", async (id, { getState, rejectWithValue }) => {
+  const fromMock = () => {
+    const item = nextMock(id);
+    return item ? { item, isMock: true } : rejectWithValue("Сигнатура не найдена");
+  };
+  if (IS_MOCK_ONLY) return fromMock();
+  try {
+    const { data } = await api.services.getFeedById(id, { next: true });
+    return { item: withMediaSrc(data), isMock: false };
+  } catch (error) {
+    if (canUseMock(error, getState())) return fromMock();
+    if (getErrorStatus(error) === 404) return rejectWithValue("Сигнатура не найдена");
+    return rejectWithValue(getErrorMessage(error, "Не удалось загрузить сигнатуру"));
+  }
+});
+
+/**
+ * Short Polling: метод «лента по id услуги» без next, только чтение. Не меняет счётчик загрузки
+ * и не показывает ошибки — страница просто ждёт следующего опроса.
+ */
+export const pollSignature = createAsyncThunk<IsotopicSignature, number, ThunkConfig>(
+  "signatures/pollSignature",
+  async (id, { rejectWithValue }) => {
+    try {
+      const { data } = await api.services.getFeedById(id);
+      return withMediaSrc(data);
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, "Опрос ленты не удался"));
+    }
+  },
+  { condition: (_, { getState }) => !IS_MOCK_ONLY && !getState().signatures.isMock },
+);
+
 export const getDraft = createAsyncThunk<SignatureDraft | null, void, ThunkConfig>(
   "signatures/getDraft",
   async (_, { rejectWithValue }) => {
@@ -287,6 +336,7 @@ const thunks = [
   getSignaturesList,
   nextFeedCard,
   getSignature,
+  getNextSignature,
   getDraft,
   createDraft,
   publishDraft,
@@ -348,6 +398,14 @@ const signaturesSlice = createSlice({
       .addCase(getSignature.fulfilled, (state, { payload }) => {
         state.current = payload.item;
         state.isMock = payload.isMock;
+      })
+      .addCase(getNextSignature.fulfilled, (state, { payload }) => {
+        state.current = payload.item;
+        state.isMock = payload.isMock;
+      })
+      .addCase(pollSignature.fulfilled, (state, { payload }) => {
+        // Ответ опроса мог прийти после перехода к другой карточке.
+        if (state.current?.id === payload.id) state.current = payload;
       })
       .addCase(getDraft.fulfilled, (state, { payload }) => {
         state.draft = payload;

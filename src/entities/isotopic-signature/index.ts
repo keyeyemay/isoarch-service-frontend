@@ -13,14 +13,17 @@ export {
   C13_MIN,
   FEED_SIZE,
   PAGE_SIZE,
+  POLL_INTERVAL_MS,
   applyFilterAction,
   clearErrorAction,
   createDraft,
   deleteSignature,
   getDraft,
+  getNextSignature,
   getSignature,
   getSignaturesList,
   nextFeedCard,
+  pollSignature,
   publishDraft,
   resetFilterAction,
   setC13InputAction,
@@ -44,5 +47,5 @@ export {
   useSignaturesTotalPages,
   type SignaturesState,
 } from "./model/signaturesSlice";
-export { formatDelta } from "./lib/formatDelta";
+export { formatAngle, formatDelta } from "./lib/formatDelta";
 export { SignatureTile } from "./ui/SignatureTile/SignatureTile";

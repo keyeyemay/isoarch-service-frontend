@@ -16,7 +16,7 @@ export interface AppliedSignatureFilter {
 export interface NewSignatureData {
   title: string;
   image: File;
-  video: File;
+  model: File;
 }
 
 export interface PublishSignatureData {

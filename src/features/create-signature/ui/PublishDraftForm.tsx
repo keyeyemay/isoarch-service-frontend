@@ -30,7 +30,12 @@ export const PublishDraftForm: FC<Props> = ({ draft, onPublish, deleteAction, di
 
   return (
     <Form className="draft-form" onSubmit={handleSubmit}>
-      <MediaUpload imageSrc={draft.image_url} videoSrc={draft.video_url} />
+      <MediaUpload
+        imageSrc={draft.image_url}
+        modelSrc={draft.model_url}
+        rotationX={draft.rotation_x}
+        rotationY={draft.rotation_y}
+      />
 
       <div className="form-card">
         <Form.Group controlId="description" className="field">

@@ -23,10 +23,10 @@ export interface BodyCreateDraftServicesPost {
    */
   image: File | Blob;
   /**
-   * Video
-   * MP4 до 64 МиБ, до 60 секунд
+   * Model
+   * 3D-модель GLB (glTF 2.0) до 32 МиБ
    */
-  video: File | Blob;
+  model: File | Blob;
 }
 
 /** HTTPValidationError */
@@ -99,6 +99,41 @@ export interface RandomFeedResponse {
   item: ServiceResponse;
 }
 
+/** RotationResponse */
+export interface RotationResponse {
+  /** Id */
+  id: number;
+  /** Rotation X */
+  rotation_x: number;
+  /** Rotation Y */
+  rotation_y: number;
+}
+
+/** RotationResult */
+export interface RotationResult {
+  /**
+   * Token
+   * Ключ асинхронного сервиса (8 байт)
+   * @minLength 1
+   * @maxLength 64
+   */
+  token: string;
+  /**
+   * Rotation X
+   * Новый угол поворота вокруг X, градусы
+   * @min 0
+   * @exclusiveMax 360
+   */
+  rotation_x: number;
+  /**
+   * Rotation Y
+   * Новый угол поворота вокруг Y, градусы
+   * @min 0
+   * @exclusiveMax 360
+   */
+  rotation_y: number;
+}
+
 /** ServiceDraftResponse */
 export interface ServiceDraftResponse {
   /** Id */
@@ -113,12 +148,25 @@ export interface ServiceDraftResponse {
   delta_c13: number | null;
   /** Image File */
   image_file: string | null;
-  /** Video File */
-  video_file: string | null;
+  /** Model File */
+  model_file: string | null;
   /** Image Url */
   image_url: string;
-  /** Video Url */
-  video_url: string;
+  /**
+   * Model Url
+   * GLB-модель для просмотра в Three.js
+   */
+  model_url: string;
+  /**
+   * Rotation X
+   * Поворот модели вокруг оси X, градусы [0, 360)
+   */
+  rotation_x: number;
+  /**
+   * Rotation Y
+   * Поворот модели вокруг оси Y, градусы [0, 360)
+   */
+  rotation_y: number;
 }
 
 /** ServicePageResponse */
@@ -156,12 +204,25 @@ export interface ServiceResponse {
   delta_c13: number | null;
   /** Image File */
   image_file: string | null;
-  /** Video File */
-  video_file: string | null;
+  /** Model File */
+  model_file: string | null;
   /** Image Url */
   image_url: string;
-  /** Video Url */
-  video_url: string;
+  /**
+   * Model Url
+   * GLB-модель для просмотра в Three.js
+   */
+  model_url: string;
+  /**
+   * Rotation X
+   * Поворот модели вокруг оси X, градусы [0, 360)
+   */
+  rotation_x: number;
+  /**
+   * Rotation Y
+   * Поворот модели вокруг оси Y, градусы [0, 360)
+   */
+  rotation_y: number;
   /** Status */
   status: "published";
   /**
@@ -424,9 +485,9 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title IsoArch — Изотопные сигнатуры
- * @version 4.0.0
+ * @version 5.0.0
  *
- * ЛР4. Публичное чтение; черновики и изменения требуют cookie-сессии. Сначала выполните POST /auth/login. Браузер отправляет cookie автоматически. В Postman: Cookie: session_id=<UUID> из Set-Cookie. Регистрация и вход доступны гостям. Статус операции задаёт HTTP-код; поле status услуги обозначает её состояние в предметной области.
+ * ЛР4 + доп. ЛР «Межсервисное взаимодействие». Публичное чтение; черновики и изменения требуют cookie-сессии. Сначала выполните POST /auth/login. Браузер отправляет cookie автоматически. В Postman: Cookie: session_id=<UUID> из Set-Cookie. Регистрация и вход доступны гостям. Статус операции задаёт HTTP-код; поле status услуги обозначает её состояние в предметной области. GET /services/feed/{id}?next=true запускает асинхронный сервис (Rust), который через 5–10 секунд вносит новые углы 3D-модели методом PUT /services/{id}/rotation с ключом.
  */
 export class Api<
   SecurityDataType extends unknown,
@@ -484,11 +545,11 @@ export class Api<
       }),
 
     /**
-     * @description Автор определяется сессией. Проверить оба бинарных файла, загрузить в MinIO, сохранить черновик.
+     * @description Автор определяется сессией. Проверить оба бинарных файла, загрузить в MinIO, сохранить черновик. Углы поворота модели rotation_x и rotation_y задаются случайно.
      *
      * @tags Изотопные исследования
      * @name CreateDraft
-     * @summary Создать черновик с фото и коротким видео
+     * @summary Создать черновик с фото и 3D-моделью
      * @request POST:/services
      * @secure
      */
@@ -543,7 +604,7 @@ export class Api<
       }),
 
     /**
-     * @description Выдать опубликованную запись; next=true переводит к следующей по ID с возвратом к первой.
+     * @description Выдать опубликованную запись с углами поворота 3D-модели (rotation_x, rotation_y). next=true переводит к следующей по ID с возвратом к первой и после ответа отправляет её текущие углы в асинхронный сервис (POST /rotate). Через 5–10 секунд он вернёт новые углы методом PUT /services/{id}/rotation; без next запись только читается (так её опрашивает Short Polling).
      *
      * @tags Изотопные исследования
      * @name GetFeedById
@@ -556,7 +617,7 @@ export class Api<
       query?: {
         /**
          * Next
-         * Перейти к следующей публикации по кругу
+         * Перейти к следующей публикации по кругу и запустить асинхронный поворот её 3D-модели
          * @default false
          */
         next?: boolean;

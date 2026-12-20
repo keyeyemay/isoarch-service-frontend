@@ -1,21 +1,31 @@
 import "../../../shared/ui/roundIconButton.css";
 import "./SignatureSlide.css";
 import type { FC } from "react";
-import { formatDelta } from "../../../entities/isotopic-signature";
+import { formatAngle, formatDelta } from "../../../entities/isotopic-signature";
 import { ExpandableDescription } from "../../../features/expand-description";
 import { NextSignatureButton } from "../../../features/next-signature";
 import { LikeButton } from "../../../features/toggle-like";
-import { DEFAULT_IMAGE, DEFAULT_VIDEO } from "../../../shared/config/media";
-import { useFallbackSrc } from "../../../shared/lib/useFallbackSrc";
+import { DEFAULT_MODEL } from "../../../shared/config/media";
+import { ModelViewer } from "../../../shared/ui/ModelViewer";
+
+/** Состояние отложенного поворота после открытия ленты с ?next=true. */
+export type RotationStatus = "waiting" | "updated";
+
+const ROTATION_STATUS_TEXT: Record<RotationStatus, string> = {
+  waiting: "Асинхронный сервис поворачивает модель…",
+  updated: "Положение модели обновлено",
+};
 
 interface Props {
   title: string;
   description: string | null;
   delta_c13: number | null;
   delta_n15: number | null;
-  image_url: string;
-  video_url: string;
+  model_url: string;
+  rotation_x: number;
+  rotation_y: number;
   likes_count: number;
+  rotationStatus?: RotationStatus;
   /** Порядковый номер в наборе ленты из Redis; не задан для карточки, открытой из каталога. */
   position?: { ordinal: number; size: number; batch: number };
   liked: boolean;
@@ -29,30 +39,37 @@ export const SignatureSlide: FC<Props> = ({
   description,
   delta_c13,
   delta_n15,
-  image_url,
-  video_url,
+  model_url,
+  rotation_x,
+  rotation_y,
   likes_count,
+  rotationStatus,
   position,
   liked,
   disabled,
   onLike,
   onNext,
 }) => {
-  const video = useFallbackSrc(video_url, DEFAULT_VIDEO);
-
   return (
     <>
-      <video
-        className="feed__video"
-        src={video.src}
-        poster={image_url || DEFAULT_IMAGE}
-        onError={video.onError}
-        autoPlay
-        muted
-        loop
-        playsInline
+      <ModelViewer
+        className="feed__model"
+        src={model_url}
+        fallback={DEFAULT_MODEL}
+        rotationX={rotation_x}
+        rotationY={rotation_y}
+        lift={0.35}
       />
       <div className="feed__gradient" />
+      <div className="feed__rotation" title="Положение 3D-модели: углы поворота вокруг осей X и Y">
+        <span>X {formatAngle(rotation_x)}</span>
+        <span>Y {formatAngle(rotation_y)}</span>
+      </div>
+      {rotationStatus && (
+        <div className={`feed__rotation-status feed__rotation-status--${rotationStatus}`} role="status">
+          {ROTATION_STATUS_TEXT[rotationStatus]}
+        </div>
+      )}
       {position && (
         <div className="feed__position" title={`Набор ${position.batch}: карточка ${position.ordinal} из ${position.size}`}>
           <span className="feed__position-ordinal">

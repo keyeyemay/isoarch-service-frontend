@@ -37,11 +37,11 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       injectRegister: false,
       devOptions: { enabled: true },
-      includeAssets: ['favicon.svg', 'default_signature.png', 'default_signature.mp4'],
+      includeAssets: ['favicon.svg', 'default_signature.png', 'default_signature.glb'],
       manifest: {
         name: 'IsoArch — изотопные сигнатуры',
         short_name: 'IsoArch',
-        description: 'Изотопные сигнатуры костных останков: δ¹³C, δ¹⁵N, рацион, фото и видео',
+        description: 'Изотопные сигнатуры костных останков: δ¹³C, δ¹⁵N, рацион, фото и 3D-модель',
         lang: 'ru',
         start_url: '.',
         scope: '.',
@@ -56,7 +56,7 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,mp4,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,glb,webmanifest}'],
         navigateFallbackDenylist: [/^\/api\//, /^\/s3\//],
       },
     }),

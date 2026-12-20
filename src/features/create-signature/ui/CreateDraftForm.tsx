@@ -3,7 +3,7 @@ import "./DraftForm.css";
 import { useState, type FC, type FormEvent } from "react";
 import { Button, Form } from "react-bootstrap";
 import type { NewSignatureData } from "../../../entities/isotopic-signature";
-import { DEFAULT_IMAGE, DEFAULT_VIDEO } from "../../../shared/config/media";
+import { DEFAULT_IMAGE, DEFAULT_MODEL } from "../../../shared/config/media";
 import { useFilePreview } from "../../../shared/lib/useFilePreview";
 import { MediaField } from "./MediaField";
 
@@ -12,15 +12,21 @@ interface Props {
   disabled: boolean;
 }
 
+const GLB_MIME = "model/gltf-binary";
+
+/** Браузеры часто не знают MIME-тип .glb: передаём его явно, формат бэкенд проверяет по содержимому. */
+const asGlb = (file: File) =>
+  file.type === GLB_MIME ? file : new File([file], file.name, { type: GLB_MIME });
+
 export const CreateDraftForm: FC<Props> = ({ onCreate, disabled }) => {
   const [title, setTitle] = useState("");
   const image = useFilePreview();
-  const video = useFilePreview();
+  const model = useFilePreview();
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (title.trim() && image.file && video.file) {
-      onCreate({ title: title.trim(), image: image.file, video: video.file });
+    if (title.trim() && image.file && model.file) {
+      onCreate({ title: title.trim(), image: image.file, model: asGlb(model.file) });
     }
   };
 
@@ -53,14 +59,14 @@ export const CreateDraftForm: FC<Props> = ({ onCreate, disabled }) => {
       />
 
       <MediaField
-        kind="video"
-        controlId="video"
-        label="Видео анализа"
-        hint="MP4 до 64 МиБ и 60 секунд"
-        accept="video/mp4"
-        src={video.url}
-        fallback={DEFAULT_VIDEO}
-        onChange={video.onChange}
+        kind="model"
+        controlId="model"
+        label="3D-модель образца"
+        hint="GLB (glTF 2.0) до 32 МиБ"
+        accept=".glb,model/gltf-binary"
+        src={model.url}
+        fallback={DEFAULT_MODEL}
+        onChange={model.onChange}
       />
 
       <div className="action-area">

@@ -23,7 +23,7 @@ export const AppLayout: FC = () => {
   return (
     <div className="app-shell">
       <Outlet />
-      <TabBar onVideo={location.pathname.startsWith(ROUTES.FEED)} />
+      <TabBar onDark={location.pathname.startsWith(ROUTES.FEED)} />
       {loading && <LoadingOverlay />}
     </div>
   );

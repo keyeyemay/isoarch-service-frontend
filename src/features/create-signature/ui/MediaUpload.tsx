@@ -1,16 +1,19 @@
 import "./MediaUpload.css";
 import type { FC } from "react";
-import { DEFAULT_IMAGE, DEFAULT_VIDEO } from "../../../shared/config/media";
+import { formatAngle } from "../../../entities/isotopic-signature";
+import { DEFAULT_IMAGE, DEFAULT_MODEL } from "../../../shared/config/media";
 import { useFallbackSrc } from "../../../shared/lib/useFallbackSrc";
+import { ModelViewer } from "../../../shared/ui/ModelViewer";
 
 interface Props {
   imageSrc: string;
-  videoSrc: string;
+  modelSrc: string;
+  rotationX: number;
+  rotationY: number;
 }
 
-export const MediaUpload: FC<Props> = ({ imageSrc, videoSrc }) => {
+export const MediaUpload: FC<Props> = ({ imageSrc, modelSrc, rotationX, rotationY }) => {
   const image = useFallbackSrc(imageSrc, DEFAULT_IMAGE);
-  const video = useFallbackSrc(videoSrc, DEFAULT_VIDEO);
 
   return (
     <div className="media-upload">
@@ -21,10 +24,12 @@ export const MediaUpload: FC<Props> = ({ imageSrc, videoSrc }) => {
         <span className="upload-card__label">Фото образца</span>
       </div>
       <div className="upload-card">
-        <div className="upload-card__preview">
-          <video src={video.src} onError={video.onError} autoPlay muted loop playsInline />
+        <div className="upload-card__preview upload-card__preview--model">
+          <ModelViewer src={modelSrc} fallback={DEFAULT_MODEL} rotationX={rotationX} rotationY={rotationY} />
         </div>
-        <span className="upload-card__label">Видео анализа (MP4, до 60 секунд)</span>
+        <span className="upload-card__label">
+          3D-модель · X {formatAngle(rotationX)} · Y {formatAngle(rotationY)}
+        </span>
       </div>
     </div>
   );

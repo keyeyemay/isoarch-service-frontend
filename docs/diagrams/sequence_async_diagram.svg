@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="735" height="770" viewBox="0 0 735 770">
+<defs><marker id="solid" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 Z" fill="#000"/></marker><marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#000"/></marker></defs>
+<rect width="735" height="770" fill="#fff"/>
+<rect x="8" y="8" width="719" height="754" fill="#fff" stroke="#000" stroke-width="1"/>
+<path d="M8 8 H330 V22 L318 34 H8 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="16" y="27" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13">sd Асинхронное изменение положения 3D-модели</text>
+<text x="85" y="60" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Фронтенд</text>
+<text x="85" y="78" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">(страница Лента)</text>
+<line x1="85" y1="88" x2="85" y2="752" stroke="#000" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="250" y="60" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">: MinIO</text>
+<text x="250" y="78" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">(S3)</text>
+<line x1="250" y1="88" x2="250" y2="752" stroke="#000" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="395" y="60" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">: Домен</text>
+<text x="395" y="78" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Исследования (FastAPI)</text>
+<line x1="395" y1="88" x2="395" y2="752" stroke="#000" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="670" y="60" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">: Асинхронный</text>
+<text x="670" y="78" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">сервис (Rust)</text>
+<line x1="670" y1="88" x2="670" y2="752" stroke="#000" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="389" y="108" width="12" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+<rect x="664" y="166" width="12" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+<rect x="244" y="224" width="12" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+<rect x="389" y="306" width="12" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+<rect x="389" y="506" width="12" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+<rect x="664" y="166" width="12" height="376" fill="#fff" stroke="#000" stroke-width="1"/>
+<rect x="389" y="646" width="12" height="36" fill="#fff" stroke="#000" stroke-width="1"/>
+<path d="M420,214 H638 L648,224 V260 H420 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="534.0" y="233" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">BackgroundTasks: запрос уходит</text>
+<text x="534.0" y="251" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">после ответа фронтенду</text>
+<rect x="24" y="276" width="401" height="70" fill="none" stroke="#000" stroke-width="1"/>
+<path d="M24 276 H76 V288 L68 296 H24 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="30" y="291" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold">loop</text>
+<text x="84" y="291" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">[каждые 2 с: Short Polling]</text>
+<path d="M420,432 H638 L648,442 V478 H420 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="534.0" y="451" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">x&#x27; = (x + 45 + 15·sin y) mod 360</text>
+<text x="534.0" y="469" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">y&#x27; = (y + 30 + 15·cos x) mod 360</text>
+<path d="M420,554 H638 L648,564 V600 H420 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="534.0" y="573" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">if token != ASYNC_TOKEN: 403</text>
+<text x="534.0" y="591" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">UPDATE isotopic_signatures</text>
+<rect x="24" y="616" width="401" height="70" fill="none" stroke="#000" stroke-width="1"/>
+<path d="M24 616 H76 V628 L68 636 H24 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="30" y="631" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold">loop</text>
+<text x="84" y="631" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">[каждые 2 с: Short Polling]</text>
+<path d="M24,698 H250 L260,708 V744 H24 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="142.0" y="717" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">Three.js плавно поворачивает</text>
+<text x="142.0" y="735" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="12">модель к новому положению</text>
+<line x1="85" y1="114" x2="389" y2="114" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="237.0" y="109" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">1 : GET /services/feed/{id}?next=true</text>
+<line x1="389" y1="138" x2="85" y2="138" stroke="#000" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<text x="237.0" y="133" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">2 : JSON запись (rotation_x, rotation_y)</text>
+<line x1="395" y1="172" x2="664" y2="172" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="529.5" y="167" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">3 : POST /rotate(id, rotation_x, rotation_y)</text>
+<line x1="664" y1="196" x2="395" y2="196" stroke="#000" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<text x="529.5" y="191" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">4 : 202 Accepted (delay_seconds)</text>
+<line x1="85" y1="230" x2="244" y2="230" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="164.5" y="225" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">5 : GET /s3/…/{model_file}</text>
+<line x1="244" y1="254" x2="85" y2="254" stroke="#000" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<text x="164.5" y="249" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">6 : GLB → Three.js</text>
+<line x1="85" y1="312" x2="389" y2="312" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="237.0" y="307" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">7 : GET /services/feed/{next_id}()</text>
+<line x1="389" y1="336" x2="85" y2="336" stroke="#000" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<text x="237.0" y="331" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">8 : JSON прежние углы</text>
+<path d="M676,362 H710 V380 H682" fill="none" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="656" y="375" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">9 : sleep(5–10 с)</text>
+<path d="M676,396 H710 V414 H682" fill="none" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="656" y="409" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">10 : next_rotation(x, y)</text>
+<line x1="670" y1="512" x2="401" y2="512" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="535.5" y="507" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">11 : PUT /services/{id}/rotation(token, x, y)</text>
+<line x1="401" y1="536" x2="670" y2="536" stroke="#000" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<text x="535.5" y="531" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">12 : 200 JSON id, rotation_x, rotation_y</text>
+<line x1="85" y1="652" x2="389" y2="652" stroke="#000" stroke-width="1" marker-end="url(#solid)"/>
+<text x="237.0" y="647" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">13 : GET /services/feed/{next_id}()</text>
+<line x1="389" y1="676" x2="85" y2="676" stroke="#000" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<text x="237.0" y="671" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" stroke="#fff" stroke-width="5" paint-order="stroke">14 : JSON новые углы rotation_x, rotation_y</text>
+</svg>

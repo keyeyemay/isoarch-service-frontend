@@ -3,8 +3,12 @@ import "./MediaField.css";
 import type { ChangeEvent, FC } from "react";
 import { Form } from "react-bootstrap";
 import { useFallbackSrc } from "../../../shared/lib/useFallbackSrc";
+import { ModelViewer } from "../../../shared/ui/ModelViewer";
 
-type MediaKind = "image" | "video";
+type MediaKind = "image" | "model";
+
+/** Ракурс предпросмотра до сохранения: настоящие углы бэкенд задаст случайно при создании черновика. */
+const PREVIEW_ROTATION = { x: 20, y: 35 };
 
 interface PreviewProps {
   kind: MediaKind;
@@ -13,19 +17,20 @@ interface PreviewProps {
   alt: string;
 }
 
-const MediaPreview: FC<PreviewProps> = ({ kind, src, fallback, alt }) => {
+const ImagePreview: FC<Omit<PreviewProps, "kind">> = ({ src, fallback, alt }) => {
   const media = useFallbackSrc(src, fallback);
-
-  return (
-    <div className="upload-card__preview">
-      {kind === "image" ? (
-        <img src={media.src} alt={alt} onError={media.onError} />
-      ) : (
-        <video src={media.src} onError={media.onError} autoPlay muted loop playsInline />
-      )}
-    </div>
-  );
+  return <img src={media.src} alt={alt} onError={media.onError} />;
 };
+
+const MediaPreview: FC<PreviewProps> = ({ kind, src, fallback, alt }) => (
+  <div className={`upload-card__preview ${kind === "model" ? "upload-card__preview--model" : ""}`}>
+    {kind === "image" ? (
+      <ImagePreview src={src} fallback={fallback} alt={alt} />
+    ) : (
+      <ModelViewer src={src} fallback={fallback} rotationX={PREVIEW_ROTATION.x} rotationY={PREVIEW_ROTATION.y} />
+    )}
+  </div>
+);
 
 interface Props {
   kind: MediaKind;
